@@ -14,13 +14,13 @@ import { dashboardUserId } from "@/hub/session";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-export async function GET(): Promise<NextResponse> {
+export async function GET(request: Request): Promise<NextResponse> {
   const userId = await dashboardUserId();
   if (userId === null) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  if (isDemoMode()) {
+  if (isDemoMode(process.env, request)) {
     return NextResponse.json(demoHistoryPayload(), {
       headers: { "Cache-Control": "no-store" },
     });

@@ -1,8 +1,8 @@
 /**
  * The seven signed-in screens. Labels are the only nav text — no counts.
  *
- * Home / Live / Alerts / History are live. Codes and Settings stay later-phase
- * placeholders. Ask is a styled "coming soon" AI placeholder (Claude later).
+ * Home / Live / Alerts / History / Ask / Settings are live. Codes stays a
+ * later-phase placeholder. Settings holds the per-session demo toggle.
  * Nothing here writes.
  */
 
@@ -20,7 +20,7 @@ export const APP_SCREENS: readonly AppScreen[] = [
   { href: "/codes", label: "Codes", title: "Codes", laterPhase: true },
   { href: "/alerts", label: "Alerts", title: "Alerts", laterPhase: false },
   { href: "/ask", label: "Ask", title: "Ask", laterPhase: false },
-  { href: "/settings", label: "Settings", title: "Settings", laterPhase: true },
+  { href: "/settings", label: "Settings", title: "Settings", laterPhase: false },
 ];
 
 export const PLACEHOLDER_COPY = "Coming in a later phase";

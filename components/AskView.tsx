@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
+import { demoAwareFetch } from "./demoClient";
 import { Skeleton } from "./Skeleton";
 
 const STARTERS = [
@@ -57,7 +58,7 @@ export function AskView() {
     let cancelled = false;
     async function loadHistory() {
       try {
-        const response = await fetch("/api/ask/history", { cache: "no-store" });
+        const response = await demoAwareFetch("/api/ask/history");
         if (!response.ok) {
           if (!cancelled) setHistory([]);
           return;
@@ -91,7 +92,7 @@ export function AskView() {
     setTurns((prev) => [...prev, { role: "user", content: q }]);
     setQuestion("");
     try {
-      const response = await fetch("/api/ask", {
+      const response = await demoAwareFetch("/api/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ question: q, session_id: sessionId }),

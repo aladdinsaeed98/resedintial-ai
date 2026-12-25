@@ -1,7 +1,7 @@
-import { PlaceholderPage } from "@/components/PlaceholderPage";
+import { SettingsView } from "@/components/SettingsView";
 
 export const dynamic = "force-dynamic";
 
 export default function SettingsPage() {
-  return <PlaceholderPage title="Settings" />;
+  return <SettingsView />;
 }

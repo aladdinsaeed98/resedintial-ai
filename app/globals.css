@@ -245,6 +245,78 @@ body {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.demo-banner-exit,
+.settings-action {
+  appearance: none;
+  border: 1px solid rgba(245, 165, 36, 0.55);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--warning);
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.demo-banner-exit:hover,
+.settings-action:hover {
+  border-color: var(--warning);
+  background: rgba(245, 165, 36, 0.12);
+}
+
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 28rem;
+}
+
+.settings-label {
+  margin: 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.settings-copy {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.settings-action {
+  align-self: flex-start;
+  color: var(--cyan);
+  border-color: rgba(34, 211, 238, 0.45);
+}
+
+.settings-action:hover {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  background: rgba(34, 211, 238, 0.1);
+}
+
+.banner a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.empty-copy a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .account {

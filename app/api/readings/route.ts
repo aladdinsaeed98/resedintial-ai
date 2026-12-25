@@ -23,13 +23,13 @@ import { databaseConfigured, getPrisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-export async function GET(): Promise<NextResponse> {
+export async function GET(request: Request): Promise<NextResponse> {
   const userId = await dashboardUserId();
   if (userId === null) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  if (isDemoMode()) {
+  if (isDemoMode(process.env, request)) {
     return NextResponse.json(demoReadingsPayload(), {
       headers: { "Cache-Control": "no-store" },
     });
@@ -58,20 +58,29 @@ export async function GET(): Promise<NextResponse> {
     );
   }
 
-  const store = new PrismaReadingStore(getPrisma());
-  const latest = await store.latestMap();
-  const status = await store.collectorStatus();
-  const now = clock.now();
-  const mqttConnected = Boolean(
-    status && status.mqttConnected && collectorIsFresh(status.lastIngestAt, now),
-  );
-  const body = {
-    ...publicSnapshotFromMap(settings, latest, now),
-    mqtt_connected: mqttConnected,
-  };
-  return NextResponse.json(body, {
-    headers: { "Cache-Control": "no-store" },
-  });
+  try {
+    const store = new PrismaReadingStore(getPrisma());
+    const latest = await store.latestMap();
+    const status = await store.collectorStatus();
+    const now = clock.now();
+    const mqttConnected = Boolean(
+      status && status.mqttConnected && collectorIsFresh(status.lastIngestAt, now),
+    );
+    const body = {
+      ...publicSnapshotFromMap(settings, latest, now),
+      mqtt_connected: mqttConnected,
+    };
+    return NextResponse.json(body, {
+      headers: { "Cache-Control": "no-store" },
+    });
+  } catch (error) {
+    console.error("readings store failed", error);
+    const empty = publicSnapshotFromMap(settings, {}, clock.now());
+    return NextResponse.json(
+      { ...empty, mqtt_connected: false },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
 }
 
 export async function POST(): Promise<NextResponse> {

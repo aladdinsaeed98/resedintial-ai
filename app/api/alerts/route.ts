@@ -37,13 +37,13 @@ function asPublic(row: AlertRecord): Record<string, unknown> {
   };
 }
 
-export async function GET(): Promise<NextResponse> {
+export async function GET(request: Request): Promise<NextResponse> {
   const userId = await dashboardUserId();
   if (userId === null) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  if (isDemoMode()) {
+  if (isDemoMode(process.env, request)) {
     return NextResponse.json(demoAlertsPayload(), {
       headers: { "Cache-Control": "no-store" },
     });

@@ -8,6 +8,7 @@
 
 "use client";
 
+import { HubBanner } from "./HubBanner";
 import { ReadingTiles } from "./ReadingTiles";
 import { Skeleton } from "./Skeleton";
 import { staleLabel, useReadings } from "./useReadings";
@@ -30,11 +31,7 @@ export function LivePage() {
         <p className="sub" id="subtitle">
           {subtitle}
         </p>
-        {banner ? (
-          <p className="banner" id="banner">
-            {banner}
-          </p>
-        ) : null}
+        {banner ? <HubBanner banner={banner} /> : null}
       </header>
       {!snapshot ? (
         <Skeleton rows={5} />

@@ -11,6 +11,7 @@ import Link from "next/link";
 
 import { glanceFromPoints } from "@/hub/glance";
 import { AirflowVisual } from "./AirflowVisual";
+import { HubBanner } from "./HubBanner";
 import { ReadingTiles } from "./ReadingTiles";
 import { Skeleton } from "./Skeleton";
 import { useAlerts } from "./useAlerts";
@@ -42,7 +43,7 @@ export function HomeView() {
             ? snapshot.system_name + " · stale after " + staleLabel(snapshot.stale_after_seconds)
             : "Waiting for the hub…"}
         </p>
-        {banner ? <p className="banner">{banner}</p> : null}
+        {banner ? <HubBanner banner={banner} /> : null}
       </header>
 
       {!snapshot ? (

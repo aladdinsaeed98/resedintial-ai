@@ -8,6 +8,7 @@
 "use client";
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
 import {
@@ -23,6 +24,7 @@ import {
 
 import { APP_SCREENS } from "@/lib/screens";
 import { DemoBanner } from "./DemoBanner";
+import { DemoBootstrap } from "./DemoBootstrap";
 import { ConnectionPill } from "./ConnectionPill";
 import { useReadings, staleLabel } from "./useReadings";
 
@@ -97,6 +99,9 @@ export function AppShell({
 
   return (
     <div className="app-shell">
+      <Suspense fallback={null}>
+        <DemoBootstrap />
+      </Suspense>
       <aside className="side-rail" aria-label="Primary">
         <div className="rail-brand">HVAC</div>
         <nav className="rail-nav" aria-label="App">

@@ -7,6 +7,7 @@
 
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { relativeTime } from "@/hub/relative-time";
@@ -118,8 +119,10 @@ export function AlertsView() {
           <p className="empty-title">No alerts yet</p>
           <p className="empty-copy">
             Alerts appear when the rules engine fires. Start the collector and
-            simulator (or set HVAC_DEMO=1 locally), confirm Postgres migrations
-            are applied, then refresh this page.
+            simulator, or{" "}
+            <Link href="/?demo=1">enter demo mode</Link> for sample alerts
+            without hardware. Confirm Postgres migrations if you use real
+            ingest.
           </p>
         </div>
       ) : (
