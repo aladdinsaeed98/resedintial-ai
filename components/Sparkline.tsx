@@ -25,7 +25,7 @@ export function Sparkline({
 
   return (
     <svg
-      className="sparkline"
+      className="sparkline sparkline-breathe"
       viewBox={`0 0 ${w} ${h}`}
       width={w}
       height={h}

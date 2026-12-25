@@ -75,10 +75,38 @@ test("settings screen exposes demo mode toggle", () => {
     path.join(REPO, "components", "SettingsView.tsx"),
     "utf8",
   );
-  expect(settings).toContain("Enter demo");
-  expect(settings).toContain("Exit demo");
-  expect(settings).toContain("/api/demo");
+  expect(settings).toContain("EnterDemoButton");
+  expect(settings).not.toContain("/?demo=1");
   expect(settings.toLowerCase()).not.toContain("<form");
+  const cta = fs.readFileSync(
+    path.join(REPO, "components", "EnterDemoButton.tsx"),
+    "utf8",
+  );
+  expect(cta).toContain("Enter demo");
+  expect(cta).toContain("Exit demo");
+  expect(cta).toContain("/api/demo");
+  expect(cta).toContain('type="button"');
+  expect(cta).toContain("demo-cta");
+});
+
+test("demo CTAs are phone-friendly buttons not inline links", () => {
+  const css = fs.readFileSync(path.join(REPO, "app", "globals.css"), "utf8");
+  expect(css).toContain("min-height: 44px");
+  expect(css).toContain("touch-action: manipulation");
+  expect(css).toContain("position: fixed");
+  expect(css).toContain("safe-area-inset-bottom");
+
+  for (const file of [
+    "HubBanner.tsx",
+    "HistoryView.tsx",
+    "AlertsView.tsx",
+    "DemoBanner.tsx",
+    "SettingsView.tsx",
+  ]) {
+    const source = fs.readFileSync(path.join(REPO, "components", file), "utf8");
+    expect(source, file).toContain("EnterDemoButton");
+    expect(source, file).not.toContain('href="/?demo=1"');
+  }
 });
 
 test("ask screen is a grounded chat UI", () => {
@@ -101,12 +129,19 @@ test("stale tiles stay grey and hide the value", () => {
   expect(css).toContain("--red:");
   expect(css).toContain("--bg: #000000");
   expect(css).toContain("prefers-reduced-motion");
+  expect(css).toContain("body::before");
+  expect(css).toContain("value-tick");
+  expect(css).toContain("sparkline-breathe");
+  expect(css).toContain(".tile-hint");
   const tiles = fs.readFileSync(path.join(REPO, "components", "ReadingTiles.tsx"), "utf8");
   expect(tiles).toContain('stale: "Stale"');
   expect(tiles).toContain('missing: "No data yet"');
   expect(tiles).toContain('status === "live" && typeof point.value === "number"');
   expect(tiles).toContain("plain_label");
   expect(tiles).toContain("Sparkline");
+  expect(tiles).toContain("context_hint");
+  expect(tiles).toContain("tile-hint");
+  expect(tiles).toContain("value-tick");
 });
 
 test("home glance never invents Idle and flags stale vs cooling", () => {
@@ -142,7 +177,8 @@ test("alerts screen uses severity colors and has no write UI", () => {
   expect(alerts).toContain("cleared");
   expect(alerts).toContain("What should I do?");
   expect(alerts.toLowerCase()).not.toContain("<form");
-  expect(alerts.toLowerCase()).not.toContain("<button");
+  expect(alerts).toContain("EnterDemoButton");
+  expect(alerts).not.toMatch(/onClick=\{[^}]*erase/i);
   expect(alerts).not.toContain("innerHTML");
   const page = fs.readFileSync(path.join(REPO, "app", "(app)", "alerts", "page.tsx"), "utf8");
   expect(page).toContain("AlertsView");
@@ -163,7 +199,8 @@ test("history screen is a sortable table with empty-state copy", () => {
   const history = fs.readFileSync(path.join(REPO, "components", "HistoryView.tsx"), "utf8");
   expect(history).toContain("data-table");
   expect(history).toContain("No history yet");
-  expect(history).toContain("enter demo mode");
+  expect(history).toContain("EnterDemoButton");
+  expect(history).toContain("Enter demo mode");
   expect(history.toLowerCase()).not.toContain("<form");
 });
 

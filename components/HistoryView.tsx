@@ -5,11 +5,11 @@
 
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { relativeTime } from "@/hub/relative-time";
 import { demoAwareFetch } from "./demoClient";
+import { EnterDemoButton } from "./EnterDemoButton";
 import { Skeleton } from "./Skeleton";
 
 interface HistoryRow {
@@ -131,10 +131,12 @@ export function HistoryView() {
           <p className="empty-title">No history yet</p>
           <p className="empty-copy">
             History fills as readings are stored. Run the collector against a
-            database, or{" "}
-            <Link href="/?demo=1">enter demo mode</Link> (also under Settings)
-            to preview with synthetic rows — no hardware or hub process needed.
+            database, or enter demo mode (also under Settings) to preview with
+            synthetic rows — no hardware or hub process needed.
           </p>
+          <div className="empty-actions">
+            <EnterDemoButton label="Enter demo mode" />
+          </div>
         </div>
       ) : (
         <div className="table-wrap glass">

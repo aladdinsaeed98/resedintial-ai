@@ -15,6 +15,7 @@ import { formatTimestamp } from "./clock";
 import { loadSettings, type PointSpec, type Settings } from "./config";
 import type { PublicSnapshot } from "./live";
 import { loadRules } from "./rules";
+import { sensorContextHint } from "./sensor-context";
 
 /** Cookie / query / header name for per-session demo. */
 export const DEMO_COOKIE = "hvac_demo";
@@ -71,12 +72,19 @@ export function isDemoMode(
   return isEnvDemoMode(env);
 }
 
-/** Set-Cookie value to enter or leave per-session demo. */
-export function demoSetCookieHeader(enabled: boolean): string {
+/**
+ * Set-Cookie value to enter or leave per-session demo.
+ * Includes Secure so iPhone Safari keeps the cookie on HTTPS (Vercel).
+ */
+export function demoSetCookieHeader(
+  enabled: boolean,
+  opts?: { secure?: boolean },
+): string {
+  const secure = opts?.secure !== false ? "; Secure" : "";
   if (enabled) {
-    return `${DEMO_COOKIE}=1; Path=/; Max-Age=31536000; SameSite=Lax`;
+    return `${DEMO_COOKIE}=1; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
   }
-  return `${DEMO_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+  return `${DEMO_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
 }
 
 export interface DemoPointExtras {
@@ -242,6 +250,7 @@ export function demoReadingsPayload(
       name: spec.name,
       plain_label: meta.plain,
       description: meta.description,
+      context_hint: sensorContextHint(spec.id),
       node_id: spec.node_id,
       unit: spec.unit,
       status: "live",

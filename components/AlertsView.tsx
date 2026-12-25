@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { relativeTime } from "@/hub/relative-time";
+import { EnterDemoButton } from "./EnterDemoButton";
 import { Skeleton } from "./Skeleton";
 import { useAlerts, type AlertJson } from "./useAlerts";
 
@@ -119,11 +120,12 @@ export function AlertsView() {
           <p className="empty-title">No alerts yet</p>
           <p className="empty-copy">
             Alerts appear when the rules engine fires. Start the collector and
-            simulator, or{" "}
-            <Link href="/?demo=1">enter demo mode</Link> for sample alerts
-            without hardware. Confirm Postgres migrations if you use real
-            ingest.
+            simulator, or enter demo mode for sample alerts without hardware.
+            Confirm Postgres migrations if you use real ingest.
           </p>
+          <div className="empty-actions">
+            <EnterDemoButton label="Enter demo mode" />
+          </div>
         </div>
       ) : (
         <div className="table-wrap glass">
