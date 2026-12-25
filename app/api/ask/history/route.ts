@@ -13,10 +13,10 @@ import { dashboardUserId } from "@/hub/session";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-function ensureAskStore() {
+function ensureAskStore(request: Request) {
   const existing = getAskStore();
   if (existing) return existing;
-  if (isDemoMode()) {
+  if (isDemoMode(process.env, request)) {
     const memory = new MemoryAskStore();
     setAskStore(memory);
     return memory;
@@ -24,13 +24,13 @@ function ensureAskStore() {
   return null;
 }
 
-export async function GET(): Promise<NextResponse> {
+export async function GET(request: Request): Promise<NextResponse> {
   const userId = await dashboardUserId();
   if (userId === null) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  const store = ensureAskStore();
+  const store = ensureAskStore(request);
   const owner = userId === "skipped" ? "local" : userId;
   const sessions = store ? await store.listSessions(owner, 30) : [];
 

@@ -9,6 +9,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { demoAwareFetch } from "./demoClient";
+
 const POLL_MS = 1000;
 const TICK_MS = 250;
 
@@ -66,7 +68,7 @@ export function useReadings() {
 
     async function poll() {
       try {
-        const response = await fetch("/api/readings", { cache: "no-store" });
+        const response = await demoAwareFetch("/api/readings");
         if (!response.ok) throw new Error("hub status " + response.status);
         const body = (await response.json()) as Snapshot;
         if (cancelled) return;

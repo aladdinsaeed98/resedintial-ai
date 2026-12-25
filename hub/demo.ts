@@ -1,9 +1,14 @@
 /**
- * Local demo mode. Serves realistic fake readings and alerts so the UI can
- * be reviewed without MQTT, the collector, or Postgres.
+ * Demo mode. Serves realistic fake readings and alerts so the UI can be
+ * reviewed without MQTT, the collector, Postgres, or a separate hub process.
  *
- * Off by default. Impossible in production (NODE_ENV or VERCEL_ENV).
- * Set HVAC_DEMO=1 in .env.local only. Never enables a write path.
+ * Two ways to enable (never a write path):
+ * 1. Per-session: cookie `hvac_demo=1`, header `x-hvac-demo: 1`, or `?demo=1`.
+ *    Works locally and on Vercel production; real mode stays the default when
+ *    HVAC_DEMO is unset.
+ * 2. Server-wide: HVAC_DEMO=1 in .env.local for local/preview only. Blocked
+ *    when NODE_ENV or VERCEL_ENV is production so a global env cannot flip
+ *    production to demo by accident.
  */
 
 import { formatTimestamp } from "./clock";
@@ -11,14 +16,67 @@ import { loadSettings, type PointSpec, type Settings } from "./config";
 import type { PublicSnapshot } from "./live";
 import { loadRules } from "./rules";
 
-/** True only when HVAC_DEMO=1 and we are not in a production deploy. */
-export function isDemoMode(
+/** Cookie / query / header name for per-session demo. */
+export const DEMO_COOKIE = "hvac_demo";
+export const DEMO_HEADER = "x-hvac-demo";
+export const DEMO_QUERY = "demo";
+
+/** True when HVAC_DEMO=1 and we are not in a production deploy. */
+export function isEnvDemoMode(
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
   if (env.NODE_ENV === "production" || env.VERCEL_ENV === "production") {
     return false;
   }
   return String(env.HVAC_DEMO ?? "").trim() === "1";
+}
+
+/** Parse Cookie header for hvac_demo=1. */
+export function demoCookieEnabled(cookieHeader: string | null): boolean {
+  if (!cookieHeader) return false;
+  return /(?:^|;\s*)hvac_demo=1(?:;|$)/.test(cookieHeader);
+}
+
+/** True when the request opted into demo (cookie, header, or ?demo=1). */
+export function demoFlagFromRequest(request: Request): boolean {
+  if (demoCookieEnabled(request.headers.get("cookie"))) {
+    return true;
+  }
+  if (String(request.headers.get(DEMO_HEADER) ?? "").trim() === "1") {
+    return true;
+  }
+  try {
+    const url = new URL(request.url);
+    if (url.searchParams.get(DEMO_QUERY) === "1") {
+      return true;
+    }
+  } catch {
+    // ignore malformed URL
+  }
+  return false;
+}
+
+/**
+ * Demo is on when the request opted in (any environment), or when HVAC_DEMO=1
+ * outside production. Pass the Request from API routes so production can serve
+ * per-session demo without a global HVAC_DEMO.
+ */
+export function isDemoMode(
+  env: NodeJS.ProcessEnv = process.env,
+  request?: Request | null,
+): boolean {
+  if (request && demoFlagFromRequest(request)) {
+    return true;
+  }
+  return isEnvDemoMode(env);
+}
+
+/** Set-Cookie value to enter or leave per-session demo. */
+export function demoSetCookieHeader(enabled: boolean): string {
+  if (enabled) {
+    return `${DEMO_COOKIE}=1; Path=/; Max-Age=31536000; SameSite=Lax`;
+  }
+  return `${DEMO_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
 }
 
 export interface DemoPointExtras {

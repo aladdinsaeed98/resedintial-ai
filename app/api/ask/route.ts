@@ -16,11 +16,11 @@ import { isDemoMode } from "@/hub/demo";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-function ensureAskStore() {
+function ensureAskStore(request: Request) {
   const existing = getAskStore();
   if (existing) return existing;
   // Demo / no-DB local: keep an in-memory store for the process.
-  if (isDemoMode()) {
+  if (isDemoMode(process.env, request)) {
     const memory = new MemoryAskStore();
     setAskStore(memory);
     return memory;
@@ -46,8 +46,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "question required" }, { status: 400 });
   }
 
-  const result = await answerQuestion(question);
-  const store = ensureAskStore();
+  const result = await answerQuestion(question, request);
+  const store = ensureAskStore(request);
   const owner = userId === "skipped" ? "local" : userId;
 
   let sessionId =

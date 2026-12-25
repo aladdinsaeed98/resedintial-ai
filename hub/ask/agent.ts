@@ -130,9 +130,12 @@ function allFacts(ctx: AskContext) {
   ];
 }
 
-export async function answerQuestion(question: string): Promise<AskResult> {
+export async function answerQuestion(
+  question: string,
+  request?: Request | null,
+): Promise<AskResult> {
   const trimmed = question.trim();
-  const ctx = await buildAskContext(trimmed);
+  const ctx = await buildAskContext(trimmed, request);
   const facts = allFacts(ctx);
 
   const control = detectControlIntent(trimmed);

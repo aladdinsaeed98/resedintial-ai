@@ -9,6 +9,8 @@
 
 import { useEffect, useState } from "react";
 
+import { demoAwareFetch } from "./demoClient";
+
 const POLL_MS = 5000;
 
 export interface AlertJson {
@@ -42,7 +44,7 @@ export function useAlerts() {
 
     async function poll() {
       try {
-        const response = await fetch("/api/alerts", { cache: "no-store" });
+        const response = await demoAwareFetch("/api/alerts");
         if (!response.ok) return;
         const body = (await response.json()) as AlertsPayload;
         if (cancelled) return;

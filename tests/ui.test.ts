@@ -44,7 +44,7 @@ test("app shell has seven screens and no count badges", () => {
 
 test("later-phase screens are styled placeholders", () => {
   const later = APP_SCREENS.filter((screen) => screen.laterPhase);
-  expect(later.map((screen) => screen.label)).toEqual(["Codes", "Settings"]);
+  expect(later.map((screen) => screen.label)).toEqual(["Codes"]);
   const placeholder = fs.readFileSync(
     path.join(REPO, "components", "PlaceholderPage.tsx"),
     "utf8",
@@ -62,6 +62,23 @@ test("later-phase screens are styled placeholders", () => {
     expect(source.toLowerCase()).not.toContain("<form");
     expect(source.toLowerCase()).not.toContain("<canvas");
   }
+});
+
+test("settings screen exposes demo mode toggle", () => {
+  const page = fs.readFileSync(
+    path.join(REPO, "app", "(app)", "settings", "page.tsx"),
+    "utf8",
+  );
+  expect(page).toContain("SettingsView");
+  expect(page).not.toContain("PlaceholderPage");
+  const settings = fs.readFileSync(
+    path.join(REPO, "components", "SettingsView.tsx"),
+    "utf8",
+  );
+  expect(settings).toContain("Enter demo");
+  expect(settings).toContain("Exit demo");
+  expect(settings).toContain("/api/demo");
+  expect(settings.toLowerCase()).not.toContain("<form");
 });
 
 test("ask screen is a grounded chat UI", () => {
@@ -146,7 +163,7 @@ test("history screen is a sortable table with empty-state copy", () => {
   const history = fs.readFileSync(path.join(REPO, "components", "HistoryView.tsx"), "utf8");
   expect(history).toContain("data-table");
   expect(history).toContain("No history yet");
-  expect(history).toContain("HVAC_DEMO=1");
+  expect(history).toContain("enter demo mode");
   expect(history.toLowerCase()).not.toContain("<form");
 });
 

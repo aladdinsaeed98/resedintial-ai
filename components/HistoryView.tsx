@@ -5,9 +5,11 @@
 
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { relativeTime } from "@/hub/relative-time";
+import { demoAwareFetch } from "./demoClient";
 import { Skeleton } from "./Skeleton";
 
 interface HistoryRow {
@@ -86,7 +88,7 @@ export function HistoryView() {
     let cancelled = false;
     async function load() {
       try {
-        const response = await fetch("/api/history", { cache: "no-store" });
+        const response = await demoAwareFetch("/api/history");
         if (!response.ok) throw new Error("history " + response.status);
         const body = (await response.json()) as { rows: HistoryRow[] };
         if (!cancelled) setRows(body.rows ?? []);
@@ -129,8 +131,9 @@ export function HistoryView() {
           <p className="empty-title">No history yet</p>
           <p className="empty-copy">
             History fills as readings are stored. Run the collector against a
-            database, or set HVAC_DEMO=1 in .env.local and restart npm run dev
-            to preview with demo rows.
+            database, or{" "}
+            <Link href="/?demo=1">enter demo mode</Link> (also under Settings)
+            to preview with synthetic rows — no hardware or hub process needed.
           </p>
         </div>
       ) : (

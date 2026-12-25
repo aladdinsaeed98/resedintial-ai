@@ -30,12 +30,15 @@ export interface AskContext {
   demo: boolean;
 }
 
-export async function buildAskContext(question: string): Promise<AskContext> {
+export async function buildAskContext(
+  question: string,
+  request?: Request | null,
+): Promise<AskContext> {
   const settings = loadSettings();
   const kb = loadKb();
   const rules = loadRules();
   const ledCodes = loadLedCodes();
-  const demo = isDemoMode();
+  const demo = isDemoMode(process.env, request);
 
   let readings: Array<Record<string, unknown>> = [];
   let alerts: Array<Record<string, unknown>> = [];
