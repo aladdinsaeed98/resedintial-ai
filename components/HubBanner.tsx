@@ -1,25 +1,24 @@
 /**
- * Connection / hub error banner with an optional link into demo mode.
+ * Connection / hub error banner with a phone-friendly demo CTA.
  */
 
 "use client";
 
-import Link from "next/link";
+import { EnterDemoButton } from "./EnterDemoButton";
 
 export function HubBanner({ banner }: { banner: string }) {
   const offerDemo =
     banner === "Can't reach the hub." ||
     banner === "MQTT broker not connected.";
   return (
-    <p className="banner">
-      {banner}
+    <div className="banner hub-banner" role="status">
+      <p className="banner-text">{banner}</p>
       {offerDemo ? (
-        <>
-          {" "}
-          <Link href="/?demo=1">Enter demo mode</Link> to preview without
-          hardware.
-        </>
+        <div className="banner-actions">
+          <EnterDemoButton label="Enter demo mode" />
+          <p className="banner-hint">Preview without hardware or a hub.</p>
+        </div>
       ) : null}
-    </p>
+    </div>
   );
 }

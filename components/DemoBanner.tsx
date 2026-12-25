@@ -4,21 +4,15 @@
 
 "use client";
 
-import { exitDemoMode } from "./demoClient";
+import { EnterDemoButton } from "./EnterDemoButton";
 
 export function DemoBanner() {
   return (
     <div className="demo-banner" role="status">
-      <span>
+      <span className="demo-banner-copy">
         DEMO DATA — fake readings and alerts. No MQTT, collector, or hardware.
       </span>
-      <button
-        type="button"
-        className="demo-banner-exit"
-        onClick={() => exitDemoMode()}
-      >
-        Exit demo
-      </button>
+      <EnterDemoButton mode="exit" className="demo-banner-exit" />
     </div>
   );
 }

@@ -19,6 +19,8 @@ export interface LivePointJson {
   name: string;
   plain_label?: string | null;
   description?: string | null;
+  /** KB-backed one-line engineering context (optional). */
+  context_hint?: string | null;
   node_id: string;
   unit: string;
   status: string;
