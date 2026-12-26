@@ -6,12 +6,8 @@
 
 import { useEffect, useState } from "react";
 
-import {
-  demoAwareFetch,
-  enterDemoMode,
-  exitDemoMode,
-  readDemoCookie,
-} from "./demoClient";
+import { EnterDemoButton } from "./EnterDemoButton";
+import { readDemoCookie } from "./demoClient";
 
 export function SettingsView() {
   const [demoOn, setDemoOn] = useState(false);
@@ -19,20 +15,6 @@ export function SettingsView() {
   useEffect(() => {
     setDemoOn(readDemoCookie());
   }, []);
-
-  async function toggle(next: boolean) {
-    try {
-      await demoAwareFetch("/api/demo", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ enabled: next }),
-      });
-    } catch {
-      // Cookie write below still lets the client enter/exit.
-    }
-    if (next) enterDemoMode();
-    else exitDemoMode();
-  }
 
   return (
     <section className="page fade-in">
@@ -52,13 +34,10 @@ export function SettingsView() {
             ? "On — Home, Live, Alerts, History, and Ask use synthetic readings."
             : "Off — the app expects live ingest from your collector."}
         </p>
-        <button
-          type="button"
+        <EnterDemoButton
+          mode={demoOn ? "exit" : "enter"}
           className="settings-action"
-          onClick={() => void toggle(!demoOn)}
-        >
-          {demoOn ? "Exit demo" : "Enter demo"}
-        </button>
+        />
       </div>
     </section>
   );

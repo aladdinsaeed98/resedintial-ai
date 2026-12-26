@@ -12,6 +12,7 @@
 import { formatTimestamp } from "./clock";
 import type { PointSpec, Settings } from "./config";
 import { Quality, type StoredReading } from "./models";
+import { sensorContextHint } from "./sensor-context";
 import type { ReadingLookup } from "./store";
 
 export type LiveStatus = "missing" | "live" | "stale" | "bad" | "unknown";
@@ -21,6 +22,8 @@ export interface LivePoint {
   name: string;
   plain_label: string | null;
   description: string | null;
+  /** One-line KB troubleshooting context; null when the point is unknown. */
+  context_hint: string | null;
   node_id: string;
   unit: string;
   status: LiveStatus;
@@ -47,6 +50,7 @@ export function asPublicDict(point: LivePoint): Record<string, unknown> {
     name: point.name,
     plain_label: point.plain_label,
     description: point.description,
+    context_hint: point.context_hint,
     node_id: point.node_id,
     unit: point.unit,
     status: point.status,
@@ -148,6 +152,7 @@ export function classify(
   const fallbackNode = spec?.node_id ?? "";
   const plainLabel = spec?.plain_label ?? null;
   const description = spec?.description ?? null;
+  const contextHint = sensorContextHint(pointId);
 
   if (!reading) {
     return {
@@ -155,6 +160,7 @@ export function classify(
       name,
       plain_label: plainLabel,
       description,
+      context_hint: contextHint,
       node_id: fallbackNode,
       unit: fallbackUnit,
       status: "missing",
@@ -195,6 +201,7 @@ export function classify(
     name,
     plain_label: plainLabel,
     description,
+    context_hint: contextHint,
     node_id: reading.node_id || fallbackNode,
     unit: reading.unit || fallbackUnit,
     status,

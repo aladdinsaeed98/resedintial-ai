@@ -1,11 +1,16 @@
 /**
  * Sensor cards: plain-language label, technical subtitle, value, status,
- * sparkline when history exists, and a tooltip. Shared by Home and Live.
+ * KB engineering hint, sparkline when history exists, and a tooltip.
+ * Shared by Home and Live.
  *
  * A value is shown only when status === "live" and value is a number. Stale
  * tiles say "Stale" and go grey via CSS. Missing points stay on screen as
  * "No data yet". This cannot command equipment.
  */
+
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 
 import { formatReading } from "@/hub/format-reading";
 import { groupPoints } from "@/hub/tile-groups";
@@ -60,6 +65,37 @@ function splitValue(text: string, unit: string): { num: string; unit: string } {
   return { num: match[1], unit: match[2] };
 }
 
+function TileValue({
+  num,
+  unit,
+  live,
+}: {
+  num: string;
+  unit: string;
+  live: boolean;
+}) {
+  const prev = useRef(num);
+  const [tick, setTick] = useState(false);
+
+  useEffect(() => {
+    if (!live || prev.current === num) {
+      prev.current = num;
+      return;
+    }
+    prev.current = num;
+    setTick(true);
+    const id = window.setTimeout(() => setTick(false), 420);
+    return () => window.clearTimeout(id);
+  }, [num, live]);
+
+  return (
+    <div className={`value${tick ? " value-tick" : ""}`}>
+      <span className="num">{num}</span>
+      {unit ? <span className="unit"> {unit}</span> : null}
+    </div>
+  );
+}
+
 export function ReadingTiles({
   points,
   effectiveStatus,
@@ -104,6 +140,7 @@ export function ReadingTiles({
               const technical = point.plain_label ? point.name : point.point_id;
               const tip = point.description || technical;
               const badge = STATUS_BADGE[status] ?? "warning";
+              const hint = point.context_hint?.trim() || null;
               return (
                 <article
                   key={point.point_id}
@@ -120,10 +157,8 @@ export function ReadingTiles({
                     </div>
                     <span className={`status-badge ${badge}`}>{status}</span>
                   </div>
-                  <div className="value">
-                    <span className="num">{parts.num}</span>
-                    {parts.unit ? <span className="unit"> {parts.unit}</span> : null}
-                  </div>
+                  <TileValue num={parts.num} unit={parts.unit} live={status === "live"} />
+                  {hint ? <p className="tile-hint">{hint}</p> : null}
                   <div className="tile-foot">
                     <div className="meta">{lastUpdated(status, age, point.node_id)}</div>
                     <Sparkline values={point.sparkline ?? []} status={status} />

@@ -28,11 +28,20 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const enabled = body.enabled === true;
+  let secure = true;
+  try {
+    secure = new URL(request.url).protocol === "https:";
+  } catch {
+    secure = true;
+  }
   const response = NextResponse.json(
     { demo: enabled, accepted: true },
     { headers: { "Cache-Control": "no-store" } },
   );
-  response.headers.append("Set-Cookie", demoSetCookieHeader(enabled));
+  response.headers.append(
+    "Set-Cookie",
+    demoSetCookieHeader(enabled, { secure }),
+  );
   return response;
 }
 

@@ -108,6 +108,9 @@ test("cookie / header / query enable demo even in production", () => {
 test("demo Set-Cookie helpers enter and clear session demo", () => {
   expect(demoSetCookieHeader(true)).toContain("hvac_demo=1");
   expect(demoSetCookieHeader(true)).toContain("Path=/");
+  expect(demoSetCookieHeader(true)).toContain("Secure");
+  expect(demoSetCookieHeader(true)).toContain("SameSite=Lax");
+  expect(demoSetCookieHeader(true, { secure: false })).not.toContain("Secure");
   expect(demoSetCookieHeader(false)).toMatch(/hvac_demo=;/);
   expect(demoSetCookieHeader(false)).toContain("Max-Age=0");
 });
@@ -255,19 +258,35 @@ test("client and settings wire demo entry without a hub process", () => {
   expect(client).toContain("x-hvac-demo");
   expect(client).toContain("enterDemoMode");
   expect(client).toContain("exitDemoMode");
+  expect(client).toContain("rememberDemoIntent");
+  expect(client).toContain("Secure");
 
   const settings = fs.readFileSync(
     path.join(process.cwd(), "components", "SettingsView.tsx"),
     "utf8",
   );
-  expect(settings).toContain("Enter demo");
-  expect(settings).toContain("/api/demo");
+  expect(settings).toContain("EnterDemoButton");
+
+  const cta = fs.readFileSync(
+    path.join(process.cwd(), "components", "EnterDemoButton.tsx"),
+    "utf8",
+  );
+  expect(cta).toContain("Enter demo");
+  expect(cta).toContain("/api/demo");
 
   const shell = fs.readFileSync(
     path.join(process.cwd(), "components", "AppShell.tsx"),
     "utf8",
   );
   expect(shell).toContain("DemoBootstrap");
+
+  const middleware = fs.readFileSync(
+    path.join(process.cwd(), "middleware.ts"),
+    "utf8",
+  );
+  expect(middleware).toContain("hvac_demo");
+  expect(middleware).toContain("returnBackUrl");
+  expect(middleware).toContain("redirectToSignIn");
 
   const ideas = fs.readFileSync(path.join(process.cwd(), "docs", "IDEAS.md"), "utf8");
   expect(ideas).toContain("Futuristic UI pass");
